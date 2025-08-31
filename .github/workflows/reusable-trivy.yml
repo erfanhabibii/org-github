@@ -1,0 +1,38 @@
+name: Reusable - Trivy
+
+on:
+  workflow_call:
+    inputs:
+      mode: {type: string, required: false, default: "fs"}
+      image_ref: {type: string, required: false}
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.mode == 'fs' }}
+      - name: Trivy FS
+        if: ${{ inputs.mode == 'fs' }}
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-fs.sarif
+          severity: CRITICAL,HIGH
+      - name: Trivy Image
+        if: ${{ inputs.mode == 'image' }}
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: ${{ inputs.image_ref }}
+          format: sarif
+          output: trivy-image.sarif
+          severity: CRITICAL,HIGH
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ inputs.mode == 'fs' && 'trivy-fs.sarif' || 'trivy-image.sarif' }}

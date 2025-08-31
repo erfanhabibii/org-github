@@ -1,0 +1,23 @@
+name: Security - CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [ "main" ]
+  schedule:
+    - cron: "20 1 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    uses: <ORG>/.github/.github/workflows/reusable-codeql.yml@main
+    with:
+      languages: "csharp,javascript"

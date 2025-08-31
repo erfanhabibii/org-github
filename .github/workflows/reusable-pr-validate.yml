@@ -1,0 +1,29 @@
+name: Reusable - PR Validate (Title & Body)
+
+on:
+  workflow_call:
+    inputs:
+      require_body_min_chars: {type: number, required: false, default: 30}
+      conventional_scopes_regex: {type: string, required: false, default: "[a-z0-9-./]+"}
+      allow_bots: {type: boolean, required: false, default: true}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    if: ${{ inputs.allow_bots || (github.actor != 'dependabot[bot]' && github.actor != 'github-actions[bot]') }}
+    env:
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      MIN_BODY: ${{ inputs.require_body_min_chars }}
+      SCOPES: ${{ inputs.conventional_scopes_regex }}
+    steps:
+      - name: Validate PR title (Conventional Commits)
+        run: |
+          regex="^(feat|fix|docs|chore|refactor|test|build|ci|perf|style)(\(${SCOPES}\))?(!)?: .{1,}$"
+          echo "$PR_TITLE" | grep -Eq "$regex" || { echo "Invalid PR title"; exit 1; }
+      - name: Validate PR body (min length, non-whitespace)
+        run: |
+          body_stripped="$(echo "$PR_BODY" | sed 's/`\{1,3\}[^`]*`//g' | sed 's/\s//g')"
+          len=${#body_stripped}
+          [ "$len" -ge "$MIN_BODY" ] || { echo "PR body too short"; exit 1; }

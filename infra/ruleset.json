@@ -1,0 +1,40 @@
+{
+  "name": "Default Security Ruleset",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_checks": [
+          {
+            "context": "Security - CodeQL / analyze"
+          },
+          {
+            "context": "Security - Dependency Review / review"
+          },
+          {
+            "context": "Security - Gitleaks / scan"
+          },
+          {
+            "context": "Security - Trivy / scan-fs"
+          }
+        ]
+      }
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": true,
+        "required_approving_review_count": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+name: Build - Angular
+
+on:
+  pull_request:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  angular:
+    uses: <ORG>/.github/.github/workflows/reusable-node-frontend.yml@main
+    with:
+      node_version: "20.x"
+      package_manager: "npm"
+      workdir: "."
+      build_cmd: "npm ci && npm run build"
+      test_cmd: "npm test -- --watch=false --browsers=ChromeHeadless"
+      containerize: false
+      sbom: true
+    secrets: inherit

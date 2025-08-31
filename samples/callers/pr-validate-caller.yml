@@ -1,0 +1,20 @@
+name: PR Validate
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: <ORG>/.github/.github/workflows/reusable-pr-validate.yml@main
+    with:
+      require_body_min_chars: 30
+      conventional_scopes_regex: "[a-z0-9-./]+"
+      allow_bots: true

@@ -1,0 +1,37 @@
+name: Reusable - Telegram Notify
+
+on:
+  workflow_call:
+    inputs:
+      message: {type: string, required: true}
+      chat_id: {type: string, required: false}
+      parse_mode: {type: string, required: false}
+      disable_notification: {type: boolean, required: false, default: false}
+      disable_web_page_preview: {type: boolean, required: false, default: true}
+      topic_thread_id: {type: string, required: false}
+    secrets:
+      TELEGRAM_TOKEN: {required: true}
+      TELEGRAM_CHAT_ID: {required: false}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ inputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
+          TEXT: ${{ inputs.message }}
+          PARSE_MODE: ${{ inputs.parse_mode }}
+          DISABLE_NOTIF: ${{ inputs.disable_notification }}
+          DISABLE_PREVIEW: ${{ inputs.disable_web_page_preview }}
+          TOPIC_ID: ${{ inputs.topic_thread_id }}
+        run: |
+          set -e
+          URL="https://api.telegram.org/bot${TG_TOKEN}/sendMessage"
+          ARGS=( --data-urlencode "chat_id=${CHAT_ID}" --data-urlencode "text=${TEXT}" )
+          if [ -n "${PARSE_MODE}" ]; then ARGS+=( --data-urlencode "parse_mode=${PARSE_MODE}" ); fi
+          if [ -n "${TOPIC_ID}" ]; then ARGS+=( --data-urlencode "message_thread_id=${TOPIC_ID}" ); fi
+          if [ "${DISABLE_NOTIF}" = "true" ]; then ARGS+=( --data "disable_notification=true" ); fi
+          if [ "${DISABLE_PREVIEW}" = "true" ]; then ARGS+=( --data "disable_web_page_preview=true" ); fi
+          curl -sS -X POST "${URL}" "${ARGS[@]}"

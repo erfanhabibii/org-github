@@ -1,0 +1,19 @@
+name: Security - Dependency Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    uses: <ORG>/.github/.github/workflows/reusable-dependency-review.yml@main
+    with:
+      fail_on_severity: high
+      deny_licenses: "GPL-1.0,GPL-2.0,GPL-3.0,AGPL-3.0"

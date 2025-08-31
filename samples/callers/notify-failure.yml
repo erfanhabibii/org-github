@@ -1,0 +1,20 @@
+name: Notify - Failure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notify_failure:
+    uses: <ORG>/.github/.github/workflows/reusable-telegram-notify.yml@main
+    with:
+      message: "❌ Workflow failed for ${{ github.repository }} (run: ${{ github.run_id }})"
+    secrets:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

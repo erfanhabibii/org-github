@@ -1,0 +1,28 @@
+name: Build - .NET
+
+on:
+  pull_request:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+  
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    uses: <ORG>/.github/.github/workflows/reusable-dotnet.yml@main
+    with:
+      dotnet_version: "8.0.x"
+      solution_path: "src/*.sln"
+      test: true
+      coverage: true
+      containerize: false
+      sbom: true
+    secrets: inherit
